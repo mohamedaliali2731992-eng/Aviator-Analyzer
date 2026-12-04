@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviator Analyzer</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d13;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.container{max-width:600px;margin:auto}
+header{text-align:center;padding:20px}
+h1{color:#ff4545;font-size:30px}
+.subtitle{color:#aaa}
+.card{
+ background:#151c26;border:1px solid #293342;
+ border-radius:15px;padding:18px;margin:15px 0;
+}
+h3{color:#ff5555;margin-top:0}
+.stats{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.stat{
+ background:#202a37;padding:15px;
+ border-radius:12px;text-align:center;
+}
+.stat strong{
+ display:block;font-size:25px;
+ color:#ff5555;margin-top:10px;
+}
+input{
+ width:100%;padding:15px;border-radius:10px;
+ border:1px solid #39475a;
+ background:#0d131c;color:white;
+ font-size:17px;margin:10px 0;
+}
+button{
+ width:100%;padding:15px;border:0;
+ border-radius:10px;background:#e83d45;
+ color:white;font-size:17px;font-weight:bold;
+ cursor:pointer;
+}
+button.secondary{background:#303d4d;margin-top:10px}
+.results{
+ display:flex;flex-wrap:wrap;gap:8px;margin-top:15px;
+}
+.result{
+ background:#263444;padding:10px 14px;
+ border-radius:8px;color:#fff;
+}
+.note{color:#aaa;font-size:13px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>✈ AVIATOR ANALYZER</h1>
+<p class="subtitle">لوحة تحليل وإحصائيات النتائج</p>
+</header>
+
+<div class="card">
+<h3>إضافة نتيجة جديدة</h3>
+<input id="value" type="number" min="1" step="0.01"
+placeholder="أدخل النتيجة مثال 2.50">
+<button onclick="addResult()">إضافة النتيجة</button>
+</div>
+
+<div class="card">
+<h3>الإحصائيات العامة</h3>
+<div class="stats">
+<div class="stat">عدد النتائج<strong id="count">0</strong></div>
+<div class="stat">المتوسط<strong id="average">0.00x</strong></div>
+<div class="stat">أعلى نتيجة<strong id="highest">0.00x</strong></div>
+<div class="stat">أقل نتيجة<strong id="lowest">0.00x</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h3>سجل النتائج</h3>
+<div class="results" id="history">
+لا توجد نتائج حتى الآن
+</div>
+<button class="secondary" onclick="clearResults()">
+مسح السجل
+</button>
+</div>
+
+<div class="card">
+<h3>معلومات التحليل</h3>
+<p id="analysis">أضف نتائج لعرض الإحصائيات.</p>
+<p class="note">
+هذه الأداة تعرض إحصائيات النتائج السابقة فقط.
+لا يمكنها معرفة أو ضمان نتائج الجولات القادمة.
+</p>
+</div>
+
+</div>
+
+<script>
+let results=[];
+
+function addResult(){
+ const input=document.getElementById("value");
+ const value=parseFloat(input.value);
+
+ if(!Number.isFinite(value)||value<1){
+ alert("أدخل نتيجة صحيحة أكبر من أو تساوي 1");
+ return;
+ }
+
+ results.unshift(value);
+ input.value="";
+ update();
+}
+
+function update(){
+ const count=results.length;
+ const sum=results.reduce((a,b)=>a+b,0);
+
+ document.getElementById("count").textContent=count;
+ document.getElementById("average").textContent=
+ count?(sum/count).toFixed(2)+"x":"0.00x";
+ document.getElementById("highest").textContent=
+ count?Math.max(...results).toFixed(2)+"x":"0.00x";
+ document.getElementById("lowest").textContent=
+ count?Math.min(...results).toFixed(2)+"x":"0.00x";
+
+ document.getElementById("history").innerHTML=
+ count?results.map(v=>
+ `<span class="result">${v.toFixed(2)}x</span>`
+ ).join(""):"لا توجد نتائج حتى الآن";
+
+ document.getElementById("analysis").textContent=
+ count?
+ `تم تسجيل ${count} نتيجة. يمكنك مراجعة المتوسط وأعلى وأقل نتيجة في لوحة الإحصائيات.`
+ :"أضف نتائج لعرض الإحصائيات.";
+}
+
+function clearResults(){
+ if(confirm("هل تريد مسح جميع النتائج؟")){
+ results=[];
+ update();
+ }
+}
+</script>
+</body>
+</html>
